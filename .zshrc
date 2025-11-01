@@ -71,7 +71,9 @@ ZSH_THEME="robbyrussell"
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(git rust golang docker kubectl helm kube-ps1 terraform)
-RPROMPT='$(kube_ps1)'
+
+# Show cluster tag in terminal
+# RPROMPT='$(kube_ps1)'
 
 source $ZSH/oh-my-zsh.sh
 
@@ -113,25 +115,5 @@ EDITOR=/usr/bin/vim
 export PATH=$PATH:/usr/local/go/bin
 export PATH="$HOME/go/bin:$PATH"
 
-# Local bin
-export PATH="$PATH:$HOME/.local/bin"
-
-. "$HOME/.aiken/bin/env"
-
-. "$HOME/.cargo/env"
-
-# bun completions
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
-
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-
-# tx3
-export TX3_ROOT="$HOME/.tx3"
-export PATH="$TX3_ROOT/default/bin:$PATH"
-
 export PATH="$HOME/flutter/bin:$PATH"
 
-export TX3_ROOT="/home/paulobressan/.tx3"
-export PATH="$TX3_ROOT/default/bin:$PATH"
