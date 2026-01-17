@@ -14,7 +14,8 @@ return {
         "html",
         "css",
         "terraform",
-        "go"
+        "go",
+        "dart"
       },
 
       highlight = {

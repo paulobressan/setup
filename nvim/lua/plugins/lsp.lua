@@ -209,6 +209,26 @@ return {
             return false
           end
         end,
+
+        dartls = function()
+          if vim.fn.executable("dart") == 1 then
+            lsp.config("dartls", {
+              on_attach = on_attach,
+              on_init = on_init,
+              capabilities = capabilities,
+              settings = {
+                dart = {
+                  completeFunctionCalls = true,
+                  showTodos = true,
+                },
+              },
+            })
+            return true
+          else
+            vim.notify("dart not found. Install Flutter/Dart SDK", vim.log.levels.WARN)
+            return false
+          end
+        end,
       }
 
       -- Enable manual servers
