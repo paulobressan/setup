@@ -1,21 +1,23 @@
 return {
   "nvim-treesitter/nvim-treesitter",
-  opts = {},
+  branch = "master",
+  build = ":TSUpdate",
   config = function()
-    require("nvim-treesitter.config").setup({
+    require("nvim-treesitter.configs").setup({
       ensure_installed = {
         "rust",
         "lua",
         "typescript",
         "javascript",
         "markdown",
+        "markdown_inline",
         "tsx",
         "vue",
         "html",
         "css",
         "terraform",
         "go",
-        "dart"
+        "dart",
       },
 
       highlight = {
@@ -23,7 +25,7 @@ return {
         use_languagetree = true,
       },
 
-      indent = { enable = true }
+      indent = { enable = true },
     })
-  end
+  end,
 }
