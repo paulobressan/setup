@@ -1,6 +1,6 @@
-local servers        = { "jsonls", "yamlls", "html", "terraformls", "gopls" }
+local servers        = { "jsonls", "yamlls", "html", "terraformls", "gopls", "sqlls" }
 local manual_servers = { "vtsls", "vue_ls", "rust_analyzer", "lua_ls" }
-local formatters     = { "prettier" }
+local formatters     = { "prettier", "sql-formatter" }
 
 return {
   {
