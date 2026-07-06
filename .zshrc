@@ -118,3 +118,5 @@ export PATH="$HOME/go/bin:$PATH"
 export PATH="$HOME/flutter/bin:$PATH"
 
 export PATH=$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH
+eval "$(rbenv init - zsh)"
+source <(fzf --zsh)

@@ -4,6 +4,8 @@ create_symlink() {
     local src=$1
     local dest=$2
 
+    mkdir -p "$(dirname "$dest")"
+
     if [ -L "$dest" ]; then
         echo "Symlink already exists: $dest"
     elif [ -e "$dest" ]; then
@@ -15,11 +17,6 @@ create_symlink() {
 }
 
 create_symlink "$PWD/nvim" "$HOME/.config/nvim"
-create_symlink "$PWD/alacritty" "$HOME/.config/alacritty"
+create_symlink "$PWD/ghostty" "$HOME/.config/ghostty"
 create_symlink "$PWD/zellij" "$HOME/.config/zellij"
 create_symlink "$PWD/.zshrc" "$HOME/.zshrc"
-
-for file in "$PWD/fonts"/*; do
-  filename=$(basename "$file")
-  create_symlink $file "$HOME/.local/share/fonts/$filename"
-done
