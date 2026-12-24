@@ -120,3 +120,13 @@ export PATH="$HOME/flutter/bin:$PATH"
 export PATH=$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH
 eval "$(rbenv init - zsh)"
 source <(fzf --zsh)
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/paulobressan/.local/bin:$PATH"
+
+# The next line updates PATH for the Google Cloud SDK.
+if [ -f '/Users/paulobressan/Downloads/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/paulobressan/Downloads/google-cloud-sdk/path.zsh.inc'; fi
+
+# The next line enables shell command completion for gcloud.
+if [ -f '/Users/paulobressan/Downloads/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/paulobressan/Downloads/google-cloud-sdk/completion.zsh.inc'; fi
