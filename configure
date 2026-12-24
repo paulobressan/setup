@@ -1,4 +1,77 @@
 #!/bin/bash
+#
+# Installs the tools (macOS only) and links the configs. Safe to run again.
+
+set -euo pipefail
+
+usage() {
+    echo "Usage: ./configure [--server]"
+    echo
+    echo "  --server   Skip desktop apps (ghostty, fonts), for machines used over SSH"
+}
+
+server=false
+for arg in "$@"; do
+    case "$arg" in
+        --server) server=true ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "Unknown option: $arg" >&2; usage >&2; exit 1 ;;
+    esac
+done
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+backup_suffix="backup-$(date +%Y%m%d%H%M%S)"
+
+check_requirements() {
+    local missing=false
+
+    if [ "$(uname)" = "Darwin" ] && ! command -v brew >/dev/null; then
+        echo "Homebrew not found. Install it from https://brew.sh and follow its \"Next steps\"." >&2
+        missing=true
+    fi
+    if [ ! -d "$HOME/.oh-my-zsh" ]; then
+        echo "Oh My Zsh not found. Install it from https://ohmyz.sh/#install" >&2
+        missing=true
+    fi
+    if [ "$(uname)" = "Darwin" ] && [ ! -s "$HOME/.nvm/nvm.sh" ]; then
+        echo "nvm not found. Install it from https://github.com/nvm-sh/nvm#installing-and-updating" >&2
+        missing=true
+    fi
+    if [ "$missing" = true ]; then
+        exit 1
+    fi
+}
+
+# Prints the formulae whose command is already provided by something other than
+# Homebrew (cargo, ...), so that we don't install a second copy.
+installed_elsewhere() {
+    local prefix pair path
+    prefix="$(brew --prefix)"
+    for pair in fd:fd fzf:fzf neovim:nvim rbenv:rbenv ripgrep:rg \
+        tree-sitter-cli:tree-sitter zellij:zellij; do
+        path="$(command -v "${pair#*:}" || true)"
+        case "$path" in
+            ""|"$prefix"/*) ;;
+            *) printf '%s ' "${pair%%:*}" ;;
+        esac
+    done
+}
+
+install_packages() {
+    HOMEBREW_BUNDLE_BREW_SKIP="$skip" brew bundle install --no-upgrade --file="$1"
+}
+
+# nvm is a shell function that doesn't support "set -u", so it runs in its own bash.
+install_node() {
+    NVM_DIR="$HOME/.nvm" bash -c '
+        . "$NVM_DIR/nvm.sh" --no-use
+        if [ "$(nvm version node)" = "N/A" ]; then
+            nvm install --lts
+        else
+            echo "Node already installed with nvm"
+        fi
+    '
+}
 
 create_symlink() {
     local src=$1
@@ -6,17 +79,37 @@ create_symlink() {
 
     mkdir -p "$(dirname "$dest")"
 
-    if [ -L "$dest" ]; then
+    if [ "$(readlink "$dest" || true)" = "$src" ]; then
         echo "Symlink already exists: $dest"
-    elif [ -e "$dest" ]; then
-        echo "A file or directory already exists at: $dest"
-    else
-        ln -s "$src" "$dest"
-        echo "Created symlink: $dest -> $src"
+        return
     fi
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+        mv "$dest" "$dest.$backup_suffix"
+        echo "Backed up: $dest -> $dest.$backup_suffix"
+    fi
+    ln -s "$src" "$dest"
+    echo "Created symlink: $dest -> $src"
 }
 
-create_symlink "$PWD/nvim" "$HOME/.config/nvim"
-create_symlink "$PWD/ghostty" "$HOME/.config/ghostty"
-create_symlink "$PWD/zellij" "$HOME/.config/zellij"
-create_symlink "$PWD/.zshrc" "$HOME/.zshrc"
+check_requirements
+
+if [ "$(uname)" = "Darwin" ]; then
+    skip="$(installed_elsewhere)"
+    if [ -n "$skip" ]; then
+        echo "Already installed outside Homebrew, skipping: $skip"
+    fi
+    install_packages "$repo/Brewfile"
+    if [ "$server" = false ]; then
+        install_packages "$repo/Brewfile.desktop"
+    fi
+    install_node
+else
+    echo "Not macOS: skipping packages, install the tools listed in the README."
+fi
+
+create_symlink "$repo/nvim" "$HOME/.config/nvim"
+create_symlink "$repo/zellij" "$HOME/.config/zellij"
+create_symlink "$repo/.zshrc" "$HOME/.zshrc"
+if [ "$server" = false ]; then
+    create_symlink "$repo/ghostty" "$HOME/.config/ghostty"
+fi
