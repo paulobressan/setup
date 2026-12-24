@@ -1,6 +1,12 @@
-local servers        = { "jsonls", "yamlls", "html", "terraformls", "gopls", "sqlls" }
-local manual_servers = { "vtsls", "vue_ls", "rust_analyzer", "lua_ls" }
+local servers        = { "jsonls", "yamlls", "html", "terraformls", "sqlls" }
+local manual_servers = { "vtsls", "vue_ls", "lua_ls" }
 local formatters     = { "prettier", "sql-formatter" }
+-- Servers provided by their own toolchain (not managed by Mason, to avoid
+-- version drift between the Mason copy and the toolchain copy)
+local system_servers = {
+  gopls    = { bin = "gopls", install = "go install golang.org/x/tools/gopls@latest" },
+  aiken    = { bin = "aiken", install = "brew install aiken-lang/tap/aiken" },
+}
 
 return {
   {
@@ -102,6 +108,23 @@ return {
         })
       end
       lsp.enable(servers)
+
+      -- System servers (executable on PATH, installed by their own toolchain)
+      for name, spec in pairs(system_servers) do
+        if vim.fn.executable(spec.bin) == 1 then
+          lsp.config(name, {
+            on_attach = on_attach,
+            on_init = on_init,
+            capabilities = capabilities,
+          })
+          lsp.enable(name)
+        else
+          vim.notify(
+            ("%s not found. Install with `%s`"):format(name, spec.install),
+            vim.log.levels.WARN
+          )
+        end
+      end
 
       -- Manual servers
       local manual_configs = {
@@ -205,7 +228,7 @@ return {
             })
             return true
           else
-            vim.notify("rust-analyzer not found. Install with :MasonInstall rust-analyzer", vim.log.levels.WARN)
+            vim.notify("rust-analyzer not found. Install with `rustup component add rust-analyzer`", vim.log.levels.WARN)
             return false
           end
         end,
